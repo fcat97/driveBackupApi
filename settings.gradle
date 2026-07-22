@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 rootProject.name = "DriveBackup"
 include ':app'
 include ':libDriveBackup'
+include ':libDriveBackupKtx'
