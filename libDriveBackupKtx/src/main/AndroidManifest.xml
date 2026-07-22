@@ -3,4 +3,11 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <application>
+        <activity
+            android:name="dev.yellowbytes.libDriveBackupKtx.auth.AuthResolutionActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+    </application>
+
 </manifest>
