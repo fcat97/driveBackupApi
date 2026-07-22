@@ -94,3 +94,43 @@ All done. Now you can use the `GoogleDriveBackupManager` and all of its methods.
 
 
 Happy coding...
+
+
+
+## Coroutine-native edition (`libDriveBackupKtx`)
+
+A UI-agnostic, coroutine-native rewrite. It is a pure data layer — call its
+`suspend` functions from anywhere (Views, Compose, a `ViewModel`, or a service).
+It uses the modern Credential Manager + `AuthorizationClient` stack, so there is
+no `registerForActivityResult` wiring and no pre-`onCreate` setup.
+
+Add it via JitPack:
+
+```groovy
+implementation 'com.github.fcat97.driveBackupApi:libDriveBackupKtx:0.1.0'
+```
+
+Usage:
+
+```kotlin
+val drive = DriveBackup(
+    appId = "com.example.app",
+    webClientId = WEB_CLIENT_ID, // Web application OAuth client ID
+    context = context,
+)
+
+lifecycleScope.launch {
+    try {
+        drive.signIn(activity)              // interactive
+        val id = drive.uploadFile(file, "application/json")
+        val files = drive.getFiles()
+    } catch (e: NotAuthorizedException) {
+        // token expired / consent needed -> call signIn(activity) again
+    }
+}
+```
+
+All data functions are `suspend`, run on `Dispatchers.IO`, and throw typed
+exceptions on failure. Only `signIn(activity)` is interactive.
+
+See the [showcase site](https://fcat97.github.io/driveBackupApi/).
