@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drive Backup API — Google Drive app-data backup for Android</title>
+<style>
+  :root{--bg:#ffffff;--fg:#101418;--muted:#5b6570;--card:#f5f7fa;--accent:#2b7de9;--code:#0d1117;--codefg:#e6edf3;--border:#e3e8ee}
+  @media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9aa4af;--card:#161b22;--accent:#4f9dff;--border:#222b36}}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg);line-height:1.6}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
+  header{text-align:center;padding:80px 20px 48px}
+  header h1{font-size:clamp(2rem,5vw,3rem);margin:0 0 12px}
+  header p{font-size:1.15rem;color:var(--muted);max-width:640px;margin:0 auto}
+  .badges{margin-top:24px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .badge{background:var(--card);border:1px solid var(--border);border-radius:999px;padding:6px 14px;font-size:.85rem;color:var(--muted)}
+  section{padding:40px 0;border-top:1px solid var(--border)}
+  h2{font-size:1.5rem;margin:0 0 20px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px}
+  .card h3{margin:0 0 8px;font-size:1.05rem}
+  .card p{margin:0;color:var(--muted);font-size:.95rem}
+  pre{background:var(--code);color:var(--codefg);border-radius:12px;padding:18px;overflow-x:auto;font-size:.86rem;margin:0}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:720px){.cols{grid-template-columns:1fr}}
+  .cols h4{margin:0 0 8px;font-size:.95rem;color:var(--muted)}
+  footer{text-align:center;color:var(--muted);padding:48px 20px;font-size:.9rem}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Drive Backup API</h1>
+    <p>A tiny Android library to upload, download, list and delete files in a user's Google Drive app-data folder. Now with a coroutine-native, UI-agnostic KTX edition.</p>
+    <div class="badges">
+      <span class="badge">Android · Kotlin</span>
+      <span class="badge">Coroutines</span>
+      <span class="badge">JitPack</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<section>
+  <h2>Two editions</h2>
+  <div class="grid">
+    <div class="card"><h3>libDriveBackup</h3><p>The original callback + thread-pool API, lifecycle-aware, built on <code>GoogleDriveBackupManager</code>. Stable and unchanged.</p></div>
+    <div class="card"><h3>libDriveBackupKtx</h3><p>Coroutine-native rewrite. Pure data layer — call <code>suspend</code> functions from anywhere: Views, Compose, a ViewModel, or a service.</p></div>
+    <div class="card"><h3>Modern auth</h3><p>Uses Credential Manager + AuthorizationClient. No <code>registerForActivityResult</code> wiring, no pre-<code>onCreate</code> setup.</p></div>
+    <div class="card"><h3>App-data scope only</h3><p>Backs up to Drive's hidden <code>appDataFolder</code> — private to your app, invisible in the user's Drive UI.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Install</h2>
+  <pre><code>// settings.gradle — add JitPack
+dependencyResolutionManagement {
+    repositories {
+        maven { url 'https://jitpack.io' }
+    }
+}
+
+// app/build.gradle
+dependencies {
+    // coroutine-native edition
+    implementation 'com.github.fcat97.driveBackupApi:libDriveBackupKtx:0.1.0'
+
+    // or the original callback edition
+    implementation 'com.github.fcat97.driveBackupApi:libDriveBackup:0.1.0'
+}
+
+android {
+    packagingOptions {
+        resources.excludes += '/META-INF/{AL2.0,LGPL2.1}'
+        resources.excludes += '/META-INF/DEPENDENCIES'
+    }
+}</code></pre>
+</section>
+
+<section>
+  <h2>Callback vs. coroutine</h2>
+  <div class="cols">
+    <div>
+      <h4>libDriveBackup (callbacks)</h4>
+      <pre><code>val manager = GoogleDriveBackupManager(
+    appID = "com.example.app",
+    activity = this,
+    credentialID = WEB_CLIENT_ID,
+)
+
+manager.getFiles(
+    onFailed = { it.printStackTrace() },
+) { files -&gt;
+    // update UI
+}</code></pre>
+    </div>
+    <div>
+      <h4>libDriveBackupKtx (suspend)</h4>
+      <pre><code>val drive = DriveBackup(
+    appId = "com.example.app",
+    webClientId = WEB_CLIENT_ID,
+    context = this,
+)
+
+lifecycleScope.launch {
+    drive.signIn(this@MainActivity)
+    val files = drive.getFiles()   // throws on error
+    // update UI
+}</code></pre>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Setup</h2>
+  <div class="card">
+    <p>Create a Google Cloud project, enable the Drive API, configure the OAuth consent screen with the <code>auth/drive.appdata</code> scope, and create a <strong>Web application</strong> OAuth client ID (that ID is your <code>webClientId</code>). Full walkthrough in the <a href="https://github.com/fcat97/driveBackupApi#readme">README</a>.</p>
+  </div>
+</section>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    Drive Backup API — MIT licensed · <a href="https://github.com/fcat97/driveBackupApi">GitHub</a>
+  </div>
+</footer>
+</body>
+</html>
