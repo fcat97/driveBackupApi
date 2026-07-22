@@ -34,6 +34,11 @@ It also covers:
   (domain yellowbytes.dev). Publishing group `dev.yellowbytes` for local Maven; JitPack
   uses `com.github.fcat97` coordinates (see Publishing).
 - **Entry-point class name:** `DriveBackup`.
+- **Toolchain:** The modern auth stack requires `compileSdk 34`, which forces a repo-wide
+  build upgrade. Decision: upgrade the whole project — AGP `8.1.x`, Gradle `8.x`, Kotlin
+  `1.9.x`, `compileSdk 34`, JDK 17. Both modules build on the new toolchain; the existing
+  `:libDriveBackup` keeps its public API but now builds under AGP 8 / JDK 17 (verify its
+  build + publish still succeed).
 
 ## Non-goals
 
