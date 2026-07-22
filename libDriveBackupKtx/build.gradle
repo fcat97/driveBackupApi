@@ -61,3 +61,27 @@ dependencies {
     testImplementation 'org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3'
     testImplementation 'org.mockito:mockito-core:5.5.0'
 }
+
+// for maven-publish plugin (JitPack)
+afterEvaluate {
+    publishing {
+        publications {
+            maven(MavenPublication) {
+                group = 'dev.yellowbytes.driveBackupApi'
+                version = '0.1.0'
+                artifactId = "libDriveBackupKtx"
+                from components.release
+
+                pom {
+                    developers {
+                        developer {
+                            name = "fCat97"
+                            email = "fcat48241@gmail.com"
+                            url = "https://www.github.com/fCat97"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
